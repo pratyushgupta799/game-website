@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bug Report Toon Form</title>
+  <style>
+    :root {
+      --bg-sky: #a7e7ff;
+      --bg-cloud: #ffffff;
+      --card: #fff9e9;
+      --accent: #ff7b54;
+      --accent-dark: #e96039;
+      --ink: #2f2f3a;
+      --shadow: #2f2f3a;
+      --success: #2ac06d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", Arial, sans-serif;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background-image: url('./Assets/Images/PageBackground.png');
+    }
+
+    .cloud {
+      position: fixed;
+      width: 180px;
+      height: 60px;
+      background: var(--bg-cloud);
+      border-radius: 999px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: var(--bg-cloud);
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 70px;
+      height: 70px;
+      left: 18px;
+      top: -30px;
+    }
+
+    .cloud::after {
+      width: 95px;
+      height: 95px;
+      right: 18px;
+      top: -45px;
+    }
+
+    .cloud-a {
+      top: 40px;
+      left: 7%;
+    }
+
+    .cloud-b {
+      top: 100px;
+      right: 10%;
+      transform: scale(0.85);
+    }
+
+    .cloud-c {
+      bottom: 80px;
+      right: 18%;
+      transform: scale(0.7);
+    }
+
+    .panel {
+      position: relative;
+      z-index: 1;
+      width: min(680px, 100%);
+      background: var(--card);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 8px 8px 0 var(--shadow);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    textarea,
+    input[type="file"] {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      font: inherit;
+      padding: 12px;
+      background: #fff;
+      outline: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    input[type="file"]:focus {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 4px rgba(255, 123, 84, 0.3);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.92rem;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 8px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 1.03rem;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--accent-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-dark);
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 1.2em;
+      font-weight: 700;
+      text-align: center;
+      color: var(--success);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="panel">
+    <h1>🐞 Bug Report Zone</h1>
+    <p class="subtitle">Spotted a bug? Feel free to mention any bugs, glitches, or unexpected events that happened while
+      you were playing Barely Breathing.</p>
+
+    <form id="bugForm">
+      <div class="field">
+        <label for="description">Bug Description (required)</label>
+        <textarea id="description" name="description" required
+          placeholder="Describe the issue, what you expected, and what actually happened..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="image">Image / Video (optional)</label>
+        <input id="image" name="image" type="file" accept="image/*,video/*" />
+        <p class="hint">You can attach one image or video to help explain the bug.</p>
+      </div>
+
+      <button type="submit">Submit Bug Report</button>
+      <p class="status" id="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+    // ✅ add BOTH values
+    const supabase = createClient(
+      'https://bxlcywvaojeyiddeblnp.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4bGN5d3Zhb2pleWlkZGVibG5wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwNjkyOTEsImV4cCI6MjA5MTY0NTI5MX0.CDsTgR4IHycAwsKfQ1erOeN1PJ14FWdBBh0R_NT6n1c'
+    )
+
+    const form = document.getElementById("bugForm");
+    const statusText = document.getElementById("status");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const description = formData.get("description")?.trim();
+      const file = formData.get("image")
+
+      if (file && file.size > 0 && file.size > 20 * 1024 * 1024) {
+        alert("Max 20MB");
+        return;
+      }
+
+      if (!description) {
+        statusText.style.color = "#c43636";
+        statusText.textContent = "Please write a bug description first.";
+        return;
+      }
+
+      statusText.textContent = "Sending...";
+
+      const success = await submitBug(formData);
+
+      if (success) {
+        statusText.style.color = "#2ac06d";
+        statusText.textContent = "Bug submitted!";
+        form.reset();
+      } else {
+        statusText.style.color = "#c43636";
+        statusText.textContent = "Something went wrong.";
+      }
+    });
+
+    async function submitBug(formData) {
+      const file = formData.get("image");
+      let imageUrl = null;
+
+      if (file && file.size > 0) {
+        const fileName = Date.now() + "-" + file.name;
+
+        const { error } = await supabase.storage
+          .from('bug-images')
+          .upload(fileName, file);
+
+        if (error) {
+          console.error(error);
+          return false;
+        }
+
+        imageUrl = `https://bxlcywvaojeyiddeblnp.supabase.co/storage/v1/object/public/bug-images/${fileName}`;
+      }
+
+      const { error } = await supabase.from('Bugs').insert([
+        {
+          description: formData.get("description"),
+          image_url: imageUrl
+        }
+      ]);
+
+      if (error) {
+        console.error(error);
+        return false;
+      }
+
+      return true;
+    }
+  </script>
+</body>
+
+</html>
